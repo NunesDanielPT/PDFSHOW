@@ -26,7 +26,6 @@ public partial class SettingsWindow : Window
         WarnMinutes.Text = s.WarnMinutes.ToString();
         DefaultDuration.Text = s.DefaultDurationMinutes.ToString();
 
-        NextAtEnd.IsChecked = s.NextAtEndGoesToNextFile;
         GlobalClicker.IsChecked = s.GlobalClickerCapture;
 
         OscEnabled.IsChecked = s.OscEnabled; OscPort.Text = s.OscPort.ToString();
@@ -74,7 +73,6 @@ public partial class SettingsWindow : Window
         s.WarnMinutes = Int(WarnMinutes, s.WarnMinutes, 0, 120);
         s.DefaultDurationMinutes = Int(DefaultDuration, s.DefaultDurationMinutes, 0, 600);
 
-        s.NextAtEndGoesToNextFile = NextAtEnd.IsChecked == true;
         s.GlobalClickerCapture = GlobalClicker.IsChecked == true;
 
         s.OscEnabled = OscEnabled.IsChecked == true; s.OscPort = Int(OscPort, s.OscPort, 1, 65535);

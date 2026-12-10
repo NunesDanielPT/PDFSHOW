@@ -59,7 +59,6 @@
 
                 <!-- NAVIGATION -->
                 <TextBlock Text="Navigation" Style="{StaticResource Section}"/>
-                <CheckBox x:Name="NextAtEnd" Content="On the last slide, NEXT loads the next file in the playlist"/>
                 <CheckBox x:Name="GlobalClicker" Content="Clicker works even when PDFSHOW is not focused (captures PageUp/PageDown globally)"/>
 
                 <!-- REMOTE -->

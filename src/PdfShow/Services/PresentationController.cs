@@ -236,8 +236,8 @@ public sealed class PresentationController : INotifyPropertyChanged, IRemoteTarg
     public void Next()
     {
         if (_doc == null) return;
+        // On the last slide NEXT does nothing: the show never leaves the slide or jumps to another file.
         if (_page < _doc.PageCount - 1) GoTo(_page + 1);
-        else if (Settings.NextAtEndGoesToNextFile) _ = NextFile();
     }
 
     public void Prev() { if (_doc != null && _page > 0) GoTo(_page - 1); }

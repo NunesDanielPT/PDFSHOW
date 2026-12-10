@@ -13,7 +13,7 @@ Clients often send PDFs instead of PowerPoint files, and a PDF viewer gives the 
 
 | | |
 |---|---|
-| **Presenter view** | Current + next slide, "LAST SLIDE → next file" warning, page X / Y, progress, thumbnails strip, clock |
+| **Presenter view** | Current + next slide, NEXT on the last slide does nothing (the show never ends by itself), "LAST SLIDE → next file" warning, page X / Y, progress, thumbnails strip, clock |
 | **Notes per page** | PDFs carry no speaker notes, so PDFSHOW stores them in `deck.pdf.notes.json` next to the PDF (or in `%AppData%\PDFSHOW\notes` when the folder is read-only). Import from a `.txt` with `--- 3` / `## Slide 3` separators |
 | **Playlist** | Several PDFs (one per speaker), slot time per file, save/load as `.pdfshow`, drag & drop, change files without the desktop ever showing |
 | **Timers** | Elapsed, countdown per speaker slot (orange near the end, red overtime), auto-start on the first slide change |

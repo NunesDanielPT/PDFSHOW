@@ -19,7 +19,6 @@ public sealed class AppSettings
     public int DefaultDurationMinutes { get; set; } = 0;    // 0 = no countdown
 
     // Navigation
-    public bool NextAtEndGoesToNextFile { get; set; } = false;
     public bool GlobalClickerCapture { get; set; } = false; // PageUp/PageDown even when PDFSHOW is not focused
 
     // Remote control

@@ -15,7 +15,7 @@
     <Company>Daniel Nunes</Company>
     <Authors>Daniel Nunes</Authors>
     <Description>PDF presentation player with presenter view for live events</Description>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <ApplicationIcon>Assets\pdfshow.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
