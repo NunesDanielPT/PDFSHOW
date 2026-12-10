@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows 10 SDK target gives us Windows.Data.Pdf (the system PDF renderer, no native DLLs to ship) -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PDFSHOW</AssemblyName>
+    <RootNamespace>PdfShow</RootNamespace>
+    <Product>PDFSHOW</Product>
+    <Company>Daniel Nunes</Company>
+    <Authors>Daniel Nunes</Authors>
+    <Description>PDF presentation player with presenter view for live events</Description>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>Assets\pdfshow.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\pdfshow.png" />
+    <Resource Include="Assets\pdfshow.ico" />
+  </ItemGroup>
+
+</Project>

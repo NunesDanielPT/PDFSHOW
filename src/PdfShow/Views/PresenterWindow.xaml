@@ -1,0 +1,297 @@
+<Window x:Class="PdfShow.Views.PresenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PDFSHOW — Presenter" Width="1500" Height="900" MinWidth="1100" MinHeight="680"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
+        WindowState="Maximized" AllowDrop="True" Icon="/Assets/pdfshow.ico"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="132"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============ TOP BAR ============ -->
+        <Border Grid.Row="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
+            <DockPanel LastChildFill="False">
+                <Image Source="/Assets/pdfshow.png" Width="26" Height="26" Margin="2,0,8,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="PDFSHOW" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="0,0,16,0" DockPanel.Dock="Left"/>
+                <Button Content="＋ Add PDF" Click="AddPdf_Click" DockPanel.Dock="Left" ToolTip="Add PDF files to the playlist (Ctrl+O)"/>
+                <Button Content="Open playlist" Click="OpenPlaylist_Click" DockPanel.Dock="Left"/>
+                <Button Content="Save playlist" Click="SavePlaylist_Click" DockPanel.Dock="Left"/>
+
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="10,2" DockPanel.Dock="Left"/>
+                <TextBlock Text="OUTPUT" Style="{StaticResource Header}" VerticalAlignment="Center" Margin="0,0,6,0" DockPanel.Dock="Left"/>
+                <ComboBox x:Name="ScreenCombo" Width="300" VerticalAlignment="Center" Margin="2" DockPanel.Dock="Left"
+                          SelectionChanged="ScreenCombo_SelectionChanged" Focusable="False"/>
+                <Button Content="⟳" Click="RefreshScreens_Click" ToolTip="Refresh screens" DockPanel.Dock="Left"/>
+                <ToggleButton x:Name="OutputToggle" Content="Output OFF" Click="OutputToggle_Click" MinWidth="100" DockPanel.Dock="Left"
+                              ToolTip="Show/hide the fullscreen output (F5)"/>
+                <Button Content="Identify" Click="Identify_Click" DockPanel.Dock="Left"/>
+                <ToggleButton x:Name="NdiToggle" Content="NDI" Click="NdiToggle_Click" MinWidth="60" DockPanel.Dock="Left"/>
+
+                <Button Content="⚙ Settings" Click="Settings_Click" DockPanel.Dock="Right"/>
+                <Button Content="?" Click="Help_Click" ToolTip="Shortcuts" DockPanel.Dock="Right"/>
+                <TextBlock Text="{Binding ClockText}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Margin="0,0,18,0" DockPanel.Dock="Right" FontFamily="Consolas"/>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ MAIN ============ -->
+        <Grid Grid.Row="1" Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="270"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="440"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PLAYLIST -->
+            <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="6" Padding="8" Margin="0,0,8,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="PLAYLIST · double-click to load" Style="{StaticResource Header}"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                        <UniformGrid Columns="4">
+                            <Button Content="＋" Click="AddPdf_Click" ToolTip="Add PDFs"/>
+                            <Button Content="－" Click="RemoveItem_Click" ToolTip="Remove selected (not the one on air)"/>
+                            <Button Content="▲" Click="MoveUp_Click" ToolTip="Move up"/>
+                            <Button Content="▼" Click="MoveDown_Click" ToolTip="Move down"/>
+                        </UniformGrid>
+                        <DockPanel Margin="2,6,2,2">
+                            <TextBlock Text="Slot (min):" VerticalAlignment="Center" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                            <TextBox x:Name="DurationBox" Width="60" TextAlignment="Center" LostFocus="DurationBox_Commit"
+                                     KeyDown="DurationBox_KeyDown" ToolTip="Speaker time for the selected file (0 = no countdown)"/>
+                            <Button Content="Load" Click="LoadSelected_Click" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <UniformGrid Columns="2">
+                            <Button Content="⏮ Prev file" Click="PrevFile_Click"/>
+                            <Button Content="Next file ⏭" Click="NextFile_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                    <ListBox x:Name="PlaylistBox" ItemsSource="{Binding Playlist}" Background="Transparent" BorderThickness="0"
+                             MouseDoubleClick="PlaylistBox_MouseDoubleClick" SelectionChanged="PlaylistBox_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,0,0,3"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="bd" Background="{StaticResource Panel2}" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#8A8D95"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="5"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Fill="{StaticResource Live}" Visibility="{Binding IsLive, Converter={StaticResource BoolVis}}"/>
+                                    <StackPanel Grid.Column="1" Margin="8,6">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Info}" FontSize="11" Foreground="{StaticResource Dim}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- CURRENT -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                    <Border x:Name="StateBadge" Background="{StaticResource Live}" CornerRadius="3" Padding="8,1" DockPanel.Dock="Left">
+                        <TextBlock Text="{Binding OutputStateLabel}" FontWeight="Bold" FontSize="12"/>
+                    </Border>
+                    <TextBlock Text="{Binding CurrentTitle}" Margin="10,0,0,0" FontSize="15" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <Border x:Name="CurrentHost" Grid.Row="1" Background="Black" BorderBrush="{StaticResource Live}" BorderThickness="2" CornerRadius="2">
+                    <Grid>
+                        <Image x:Name="CurrentImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Border x:Name="CurrentOverlay" Background="#B0000000" Visibility="Collapsed">
+                            <TextBlock x:Name="CurrentOverlayText" FontSize="40" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="EmptyHint" Text="Drop PDF files here" FontSize="22" Foreground="{StaticResource Dim}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                <!-- progress -->
+                <ProgressBar Grid.Row="2" Height="6" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
+                             Foreground="{StaticResource Accent}" Background="{StaticResource Panel2}" BorderThickness="0"/>
+                <Grid Grid.Row="3" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="◀  PREV" Click="Prev_Click" FontSize="18" Padding="22,10" MinWidth="130"/>
+                        <ToggleButton x:Name="BlackBtn" Content="BLACK  (B)" Click="Black_Click" FontSize="14" Padding="14,10"/>
+                        <ToggleButton x:Name="LogoBtn" Content="LOGO  (L)" Click="Logo_Click" FontSize="14" Padding="14,10"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding PageLabel}" FontSize="38" FontWeight="Bold" HorizontalAlignment="Center" FontFamily="Segoe UI Semibold"/>
+                        <TextBlock x:Name="GoToBufferText" FontSize="12" Foreground="{StaticResource Warn}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="NEXT  ▶" Click="Next_Click" FontSize="18" Padding="22,10" MinWidth="170"
+                            HorizontalAlignment="Right" Background="{StaticResource Go}"/>
+                </Grid>
+            </Grid>
+
+            <!-- NEXT + TIMERS + NOTES -->
+            <Grid Grid.Column="2" Margin="8,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="250"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="NEXT" Style="{StaticResource Header}" Margin="0,3,0,6"/>
+                <Border Grid.Row="1" x:Name="NextHost" Background="Black" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <Grid>
+                        <Image x:Name="NextImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Border x:Name="EndCard" Background="#E0101012" Visibility="Collapsed">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12">
+                                <TextBlock Text="LAST SLIDE" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Warn}" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="EndCardNext" FontSize="15" Foreground="{StaticResource Dim}" HorizontalAlignment="Center"
+                                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- timers -->
+                <Border Grid.Row="2" Background="{StaticResource Panel}" CornerRadius="6" Padding="10,6" Margin="0,8,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="ELAPSED" Style="{StaticResource Header}"/>
+                            <TextBlock Text="{Binding ElapsedText}" FontSize="34" FontFamily="Consolas" FontWeight="Bold"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="TimerBtn" Content="▶ Start" Click="TimerToggle_Click" Padding="8,3" FontSize="12"/>
+                                <Button Content="↺ Reset" Click="TimerReset_Click" Padding="8,3" FontSize="12"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="REMAINING" Style="{StaticResource Header}"/>
+                            <TextBlock x:Name="RemainingText" Text="{Binding RemainingText}" FontSize="34" FontFamily="Consolas" FontWeight="Bold"/>
+                            <TextBlock Text="slot set per file in the playlist" FontSize="11" Foreground="{StaticResource Dim}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- notes -->
+                <Border Grid.Row="3" Background="{StaticResource Panel}" CornerRadius="6" Padding="8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <TextBlock Text="NOTES" Style="{StaticResource Header}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="A−" Click="NotesSmaller_Click" Padding="6,1" FontSize="11"/>
+                                <Button Content="A+" Click="NotesBigger_Click" Padding="6,1" FontSize="11"/>
+                                <Button Content="Import .txt" Click="ImportNotes_Click" Padding="6,1" FontSize="11"
+                                        ToolTip="Text file with pages separated by lines like '--- 3' or '## Slide 3'"/>
+                                <ToggleButton x:Name="EditNotesToggle" Content="✎ Edit" Click="EditNotes_Click" Padding="6,1" FontSize="11"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBox x:Name="NotesBox" Text="{Binding CurrentNotes, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto" IsReadOnly="True" BorderThickness="0"
+                                 Background="Transparent" FontSize="22"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ============ THUMBNAILS ============ -->
+        <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <ListBox x:Name="ThumbList" Background="Transparent" BorderThickness="0" Focusable="False"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     PreviewMouseLeftButtonUp="ThumbList_Click">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="4,6" BorderThickness="2" CornerRadius="2" Width="186">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Live}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid Background="Black" Cursor="Hand">
+                                <Image Source="{Binding Image}" Stretch="Uniform" Height="104"/>
+                                <Border Background="#C0000000" HorizontalAlignment="Left" VerticalAlignment="Bottom" Padding="5,0" CornerRadius="0,3,0,0">
+                                    <TextBlock Text="{Binding Number}" FontSize="12" FontWeight="Bold"/>
+                                </Border>
+                                <Border Background="#C0000000" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4,0"
+                                        Visibility="{Binding HasNotes, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Text="✎" FontSize="11"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- ============ STATUS BAR ============ -->
+        <Border Grid.Row="3" Background="#0E0E10" Padding="10,4">
+            <DockPanel>
+                <TextBlock x:Name="StatusRemote" Foreground="{StaticResource Dim}" FontSize="12" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="StatusNdi" Foreground="{StaticResource Dim}" FontSize="12" Margin="20,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="StatusLast" Foreground="{StaticResource Dim}" FontSize="12" Margin="20,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="PDFSHOW · Daniel Nunes" Foreground="#5A5C62" FontSize="12" HorizontalAlignment="Right"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
